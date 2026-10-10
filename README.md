@@ -19,6 +19,6 @@ Without the Redis env vars the site works, but the view counter and `/viewscount
 
 ## Content
 
-- Images: `public/images/` (replace files keeping the same names).
+- Images: `public/images/` (replace files keeping the same names; `logo.png` must have a transparent background).
 - Videos, photos list: `src/components/portfolio.tsx`.
 - Contact numbers: `src/app/page.tsx` and `src/components/booking-form.tsx`.

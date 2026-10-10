@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next"
-import { Vazirmatn } from "next/font/google"
+import { Estedad, Lalezar, Vazirmatn } from "next/font/google"
 import { Direction } from "radix-ui"
 import "./globals.css"
 
-const vazirmatn = Vazirmatn({
-  variable: "--font-sans",
-  subsets: ["arabic", "latin"],
-})
+// Body text: Vazirmatn. Headings: Estedad. Poster accents: Lalezar. All Persian-native.
+const vazirmatn = Vazirmatn({ variable: "--font-sans", subsets: ["arabic", "latin"] })
+const estedad = Estedad({ variable: "--font-display", subsets: ["arabic", "latin"] })
+const lalezar = Lalezar({ variable: "--font-accent", subsets: ["arabic", "latin"], weight: "400", preload: false })
 
 export const metadata: Metadata = {
   title: "گارمنت تیم | نمونه‌کارها و خدمات نمایشگاهی",
@@ -15,14 +15,29 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#060a18" },
+  ],
   // Lets env(safe-area-inset-*) report the iPhone home-bar area for the bottom dock.
   viewportFit: "cover",
 }
 
+// Runs before paint: saved choice wins, otherwise follow the OS. Avoids a light flash in dark mode.
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} antialiased`}>
+    <html
+      lang="fa"
+      dir="rtl"
+      // The theme script changes the class before hydration.
+      suppressHydrationWarning
+      className={`${vazirmatn.variable} ${estedad.variable} ${lalezar.variable} antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <Direction.Provider dir="rtl">{children}</Direction.Provider>
       </body>

@@ -21,6 +21,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
  *   data-anim="float"                    endless drifting glow
  *   data-anim-icon                       icon pop inside a stagger child
  *   data-magnetic                        follows the pointer on desktop
+ *   data-spotlight                       feeds --x/--y to the .spotlight glow (globals.css)
  * Elements are hidden by CSS until this runs (see globals.css), and nothing
  * animates when the user prefers reduced motion.
  */
@@ -63,8 +64,8 @@ export function Animations() {
         const img = media.querySelector("img")
         intro.fromTo(
           media,
-          { clipPath: "inset(14% 10% 14% 10% round 30px)", autoAlpha: 0 },
-          { clipPath: "inset(0% 0% 0% 0% round 30px)", autoAlpha: 1, duration: 1.5, ease: "expo.out" },
+          { clipPath: "inset(14% 10% 14% 10% round 34px)", autoAlpha: 0 },
+          { clipPath: "inset(0% 0% 0% 0% round 34px)", autoAlpha: 1, duration: 1.5, ease: "expo.out" },
           0.35
         )
         if (!img) return
@@ -149,7 +150,20 @@ export function Animations() {
           el.removeEventListener("pointerleave", leave)
         }
       })
-      return () => cleanups.forEach((c) => c())
+      // One delegated listener drives every spotlight card.
+      const spot = (e: PointerEvent) => {
+        const el = (e.target as Element).closest<HTMLElement>("[data-spotlight]")
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        el.style.setProperty("--x", `${e.clientX - r.left}px`)
+        el.style.setProperty("--y", `${e.clientY - r.top}px`)
+      }
+      document.addEventListener("pointermove", spot, { passive: true })
+
+      return () => {
+        cleanups.forEach((c) => c())
+        document.removeEventListener("pointermove", spot)
+      }
     })
 
     return () => mm.revert()
