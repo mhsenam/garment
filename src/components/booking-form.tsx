@@ -25,7 +25,8 @@ const CLIPS = ["هنوز مشخص نیست", "۱ کلیپ", "۲ کلیپ", "۳ �
 const CONTACTS = ["واتساپ", "تلگرام", "تماس تلفنی"]
 
 const fieldLabel = "mb-2 block text-[13px] font-extrabold leading-relaxed"
-const control = "h-auto w-full rounded-[14px] bg-white px-3.5 py-3 text-sm focus-visible:border-primary"
+// 16px text on phones: iOS zooms the page when focusing smaller inputs.
+const control = "h-auto min-h-12 w-full rounded-[14px] bg-white px-3.5 py-3 text-base focus-visible:border-primary md:text-sm"
 
 async function copyText(text: string) {
   try {
@@ -80,18 +81,18 @@ ${services.length ? services.map((s) => "• " + s).join("\n") : "• هنوز �
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="rounded-[28px] border bg-white p-5 shadow-soft md:p-7">
-      <h2 className="mb-1.5 text-[28px] leading-snug font-bold md:text-[34px]">فرم درخواست مشاوره</h2>
+    <form ref={formRef} onSubmit={onSubmit} data-anim="from-end" className="rounded-[28px] border bg-white p-4 shadow-soft sm:p-5 md:p-7">
+      <h2 className="mb-1.5 text-[clamp(1.5rem,3vw+0.9rem,2.125rem)] leading-snug font-bold">فرم درخواست مشاوره</h2>
       <p className="mb-[18px] text-sm text-muted-foreground">
         جزئیات موردنیاز را وارد کنید تا خلاصه درخواست برای ارسال در واتساپ آماده شود.
       </p>
 
       <span className={fieldLabel}>چند روز پوشش نیاز دارید؟</span>
-      <RadioGroup value={days} onValueChange={setDays} className="mb-[18px] grid-cols-2 gap-2.5 sm:grid-cols-4" aria-label="چند روز پوشش نیاز دارید؟">
+      <RadioGroup value={days} onValueChange={setDays} className="mb-[18px] grid-cols-4 gap-2 sm:gap-2.5" aria-label="چند روز پوشش نیاز دارید؟">
         {DAYS.map((d) => (
           <Label
             key={d}
-            className="cursor-pointer justify-center rounded-[14px] border bg-white px-2 py-3 text-[13px] font-bold transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary has-[[data-state=checked]]:text-white has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="min-h-12 cursor-pointer justify-center rounded-[14px] border bg-white px-1 py-3 text-[13px] font-bold transition-[background-color,color,border-color,transform] active:scale-95 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary has-[[data-state=checked]]:text-white has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
           >
             <RadioGroupItem value={d} className="sr-only" />
             {d}
@@ -104,7 +105,7 @@ ${services.length ? services.map((s) => "• " + s).join("\n") : "• هنوز �
         {SERVICES.map((s) => (
           <Label
             key={s}
-            className="cursor-pointer items-start gap-2.5 rounded-2xl border bg-muted p-3.5 text-[13px] leading-[1.7] font-normal transition-colors has-[[data-state=checked]]:border-primary/40 has-[[data-state=checked]]:bg-secondary"
+            className="min-h-12 cursor-pointer items-start gap-2.5 rounded-2xl border bg-muted p-3.5 text-sm leading-[1.7] font-normal transition-colors md:text-[13px] has-[[data-state=checked]]:border-primary/40 has-[[data-state=checked]]:bg-secondary"
           >
             <Checkbox
               className="mt-0.5 bg-white"
@@ -178,11 +179,11 @@ ${services.length ? services.map((s) => "• " + s).join("\n") : "• هنوز �
         <span className="text-xs text-muted-foreground">ارسال درخواست از طریق واتساپ همین شماره انجام می‌شود.</span>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" size="lg" className="h-11 rounded-xl px-5 font-extrabold">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <Button type="submit" size="lg" data-magnetic className="h-12 rounded-xl px-5 text-sm font-extrabold transition-colors md:h-11">
           ارسال درخواست در واتساپ <ArrowLeft />
         </Button>
-        <Button type="button" variant="outline" size="lg" className="h-11 rounded-xl px-5 font-extrabold" onClick={onCopy}>
+        <Button type="button" variant="outline" size="lg" data-magnetic className="h-12 rounded-xl px-5 text-sm font-extrabold transition-colors md:h-11" onClick={onCopy}>
           <Copy /> کپی متن درخواست
         </Button>
       </div>

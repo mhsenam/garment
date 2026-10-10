@@ -32,6 +32,10 @@ const photos = Array.from({ length: 10 }, (_, i) => {
   return { src: `/images/photo-${n}.jpg`, alt: `عکس نمونه شماره ${i + 1}`, label: `باز کردن عکس شماره ${i + 1}`, caption: `عکس نمایشگاهی ${n}` }
 })
 
+// Phones: a swipeable row that bleeds to the panel edge. sm+: a normal grid.
+const swipeRow =
+  "no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-4 sm:mx-0 sm:grid sm:overflow-visible sm:p-0"
+
 type Media = { type: "video"; src: string } | { type: "image"; src: string; alt: string }
 
 function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -42,9 +46,12 @@ function Pill({ children, className }: { children: React.ReactNode; className?: 
   )
 }
 
+// A middle dot next to a Persian digit reads as "۰", so separate with a thin rule.
+const Sep = () => <span aria-hidden className="mx-1.5 inline-block h-3 w-px bg-primary/30 align-middle" />
+
 function ShowcaseHeading({ title, desc, children, className }: { title: string; desc: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("mt-2 mb-4 flex items-start justify-between gap-3.5 sm:items-center", className)}>
+    <div data-anim="reveal" className={cn("mt-2 mb-4 flex items-start justify-between gap-3.5 sm:items-center", className)}>
       <div>
         <h3 className="text-[21px] leading-normal font-bold sm:text-[25px]">{title}</h3>
         <p className="text-xs text-muted-foreground sm:text-[13px]">{desc}</p>
@@ -63,7 +70,7 @@ function VideoTile({ video, portrait, onOpen, className }: { video: Video; portr
       className={cn(
         "group relative isolate block w-full overflow-hidden rounded-3xl border border-[#dfe6fb] bg-[#d2dcff] text-start shadow-soft outline-none focus-visible:ring-3 focus-visible:ring-primary",
         "after:absolute after:inset-x-0 after:top-[40%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-[rgba(6,14,46,.76)]",
-        portrait ? "aspect-9/16 max-h-[495px] max-sm:rounded-[13px]" : "aspect-video min-h-[190px] md:min-h-[210px]",
+        portrait ? "aspect-9/16 max-h-[495px]" : "aspect-video md:min-h-[210px]",
         className
       )}
     >
@@ -71,20 +78,16 @@ function VideoTile({ video, portrait, onOpen, className }: { video: Video; portr
         src={video.poster}
         alt=""
         fill
-        sizes={portrait ? "(min-width: 920px) 300px, 33vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"}
+        sizes={portrait ? "(min-width: 920px) 300px, (min-width: 640px) 33vw, 60vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 85vw"}
         className="object-cover transition-transform duration-450 group-hover:scale-104"
       />
-      <span
-        className={cn(
-          "absolute top-3.5 left-3.5 z-10 grid size-12 place-items-center rounded-full bg-white/90 text-primary shadow-lg",
-          portrait && "max-sm:top-[7px] max-sm:left-[7px] max-sm:size-[30px]"
-        )}
-      >
-        <Play className={cn("fill-current", portrait && "max-sm:size-3.5")} />
+      <span className="absolute top-3.5 left-3.5 z-10 grid size-12 place-items-center rounded-full bg-white/90 text-primary shadow-lg transition-transform duration-300 group-hover:scale-110">
+        <span className="absolute inset-0 animate-ping rounded-full bg-white/40 [animation-duration:2s] motion-reduce:hidden" />
+        <Play className="relative fill-current" />
       </span>
-      <span className={cn("absolute inset-x-[18px] bottom-4 z-10 text-white", portrait && "max-sm:inset-x-[7px] max-sm:bottom-2")}>
-        <b className={cn("block text-lg leading-snug", portrait && "max-sm:text-[11px]")}>{video.title}</b>
-        <span className={cn("block text-xs opacity-85", portrait && "max-sm:text-[9px]")}>{video.sub}</span>
+      <span className="absolute inset-x-4 bottom-4 z-10 text-white sm:inset-x-[18px]">
+        <b className={cn("block leading-snug", portrait ? "text-base md:text-lg" : "text-lg")}>{video.title}</b>
+        <span className="block text-xs opacity-85">{video.sub}</span>
       </span>
     </button>
   )
@@ -97,32 +100,32 @@ export function Portfolio() {
   return (
     <div className="rounded-[30px] border bg-linear-to-b from-[#f8faff] to-white p-4 shadow-soft md:p-7">
       <ShowcaseHeading title="ویدیوهای افقی" desc="۳ جایگاه بزرگ برای پوشش غرفه، گزارش و معرفی محصولات">
-        <Pill>16:9 · ۳ ویدیو</Pill>
+        <Pill>16:9<Sep />۳ ویدیو</Pill>
       </ShowcaseHeading>
-      <div className="grid gap-[15px] sm:grid-cols-2 lg:grid-cols-3">
+      <div data-anim="stagger" className={cn(swipeRow, "sm:grid-cols-2 sm:gap-[15px] lg:grid-cols-3")}>
         {landscape.map((v, i) => (
-          <VideoTile key={v.sub} video={v} onOpen={() => openVideo(v)} className={cn(i === 2 && "sm:max-lg:col-span-2")} />
+          <VideoTile key={v.sub} video={v} onOpen={() => openVideo(v)} className={cn("w-[85%] shrink-0 snap-start sm:w-full", i === 2 && "sm:max-lg:col-span-2")} />
         ))}
       </div>
 
-      <ShowcaseHeading title="ویدیوهای عمودی" desc="سه قاب ویژه ریلز، استوری و محتوای موبایلی" className="mt-[42px]">
-        <Pill>9:16 · ۳ ویدیو</Pill>
+      <ShowcaseHeading title="ویدیوهای عمودی" desc="سه قاب ویژه ریلز، استوری و محتوای موبایلی" className="mt-8 sm:mt-[42px]">
+        <Pill>9:16<Sep />۳ ویدیو</Pill>
       </ShowcaseHeading>
-      <div className="mx-auto grid max-w-[920px] grid-cols-3 gap-2 sm:gap-2.5 md:gap-4">
+      <div data-anim="stagger" className={cn(swipeRow, "mx-auto max-w-[920px] sm:grid-cols-3 sm:gap-2.5 md:gap-4")}>
         {portrait.map((v) => (
-          <VideoTile key={v.sub} video={v} portrait onOpen={() => openVideo(v)} />
+          <VideoTile key={v.sub} video={v} portrait onOpen={() => openVideo(v)} className="w-[60%] shrink-0 snap-start sm:w-full" />
         ))}
       </div>
 
       <Carousel opts={{ direction: "rtl", align: "start" }} aria-label="گالری عکس کشویی">
-        <ShowcaseHeading title="گالری عکس‌ها" desc="به چپ و راست بکشید یا از فلش‌ها استفاده کنید" className="mt-[42px]">
+        <ShowcaseHeading title="گالری عکس‌ها" desc="به چپ و راست بکشید یا از فلش‌ها استفاده کنید" className="mt-8 sm:mt-[42px]">
           <div className="flex items-center gap-1 sm:gap-2">
             <Pill className="max-sm:hidden">{photos.length.toLocaleString("fa-IR")} عکس</Pill>
-            <CarouselPrevious aria-label="عکس قبلی" className="static size-[33px] border-[#d8e3ff] text-primary hover:bg-[#eaf0ff] sm:size-[39px]" />
-            <CarouselNext aria-label="عکس بعدی" className="static size-[33px] border-[#d8e3ff] text-primary hover:bg-[#eaf0ff] sm:size-[39px]" />
+            <CarouselPrevious aria-label="عکس قبلی" className="static size-10 border-[#d8e3ff] text-primary hover:bg-[#eaf0ff]" />
+            <CarouselNext aria-label="عکس بعدی" className="static size-10 border-[#d8e3ff] text-primary hover:bg-[#eaf0ff]" />
           </div>
         </ShowcaseHeading>
-        <CarouselContent className="pt-1 pb-[18px]">
+        <CarouselContent data-anim="stagger" className="pt-1 pb-[18px]">
           {photos.map((p) => (
             <CarouselItem key={p.src} className="basis-[80%] sm:basis-[42%] lg:basis-[clamp(220px,29%,350px)]">
               <figure

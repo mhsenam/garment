@@ -22,10 +22,11 @@ export function SiteHeader() {
   const target = useRef<string | null>(null)
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur-lg">
-      <div className="wrap flex min-h-[68px] items-center justify-between gap-6 md:min-h-[82px]">
+    <header data-anim="header" className="sticky top-0 z-50 border-b bg-white/90 backdrop-blur-lg">
+      <div data-anim="progress" className="absolute inset-x-0 -bottom-px h-0.5 origin-right scale-x-0 bg-linear-to-l from-primary to-[#5b82ff] motion-reduce:hidden" />
+      <div className="wrap flex min-h-16 items-center justify-between gap-4 md:min-h-[82px] md:gap-6">
         <a href="#home" aria-label="گارمنت">
-          <Image src="/images/logo.jpg" alt="GARMENT TEAM" width={420} height={513} preload className="h-14 w-auto md:h-[70px]" />
+          <Image src="/images/logo.jpg" alt="GARMENT TEAM" width={420} height={513} fetchPriority="high" className="h-12 w-auto md:h-[70px]" />
         </a>
 
         <nav className="hidden items-center gap-[26px] text-[13px] font-bold md:flex">
@@ -43,7 +44,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <Button asChild size="lg" className="hidden h-11 rounded-xl px-5 font-extrabold md:inline-flex">
+        <Button asChild size="lg" data-magnetic className="hidden h-11 rounded-xl px-5 font-extrabold transition-colors md:inline-flex">
           <a href="#booking">
             درخواست مشاوره <ArrowLeft />
           </a>
@@ -51,7 +52,7 @@ export function SiteHeader() {
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="icon-lg" className="rounded-xl md:hidden" aria-label="منو">
+            <Button variant="outline" size="icon-lg" className="size-11 rounded-xl md:hidden" aria-label="منو">
               <Menu />
             </Button>
           </SheetTrigger>
@@ -77,7 +78,7 @@ export function SiteHeader() {
                     target.current = l.href
                     setOpen(false)
                   }}
-                  className="rounded-lg px-3 py-2 hover:bg-secondary hover:text-primary"
+                  className="rounded-xl px-4 py-3 hover:bg-secondary hover:text-primary"
                 >
                   {l.label}
                 </a>

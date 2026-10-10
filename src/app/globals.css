@@ -137,6 +137,7 @@
   }
   body {
     line-height: 1.9;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 @utility wrap {
@@ -144,5 +145,28 @@
   width: min(1220px, calc(100% - 26px));
   @media (width >= 48rem) {
     width: min(1220px, calc(100% - 40px));
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Hide animated elements until GSAP takes over (components/animations.tsx).
+   The delayed keyframe is a failsafe: if JS never runs, content shows after 3s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-anim]:not([data-anim="stagger"], [data-anim="progress"], [data-anim="float"]),
+  [data-anim="stagger"] > * {
+    visibility: hidden;
+    animation: anim-failsafe 0s 3s forwards;
+  }
+}
+
+@keyframes anim-failsafe {
+  to {
+    visibility: visible;
   }
 }
