@@ -186,8 +186,8 @@ export default function Home() {
               <div data-anim="hero-media" className="border-glow rounded-[34px] p-1.5 shadow-2xl shadow-primary/10">
                 <div className="overflow-hidden rounded-[28px]">
                   <Image
-                    src="/photos/DSC09580.JPG"
-                    alt="گفت‌وگو با بازدیدکنندگان در غرفه نمایشگاه"
+                    src="/photos/DSC09034.JPG"
+                    alt="معرفی محصول به بازدیدکنندگان در غرفه نمایشگاه"
                     width={7008}
                     height={4672}
                     fetchPriority="high"
