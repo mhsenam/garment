@@ -2,41 +2,43 @@
 
 import Image from "next/image"
 import { useState } from "react"
-import { Play, X } from "lucide-react"
+import { X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
-const VIDEO_A = "https://videos.pexels.com/video-files/5354691/5354691-hd_1920_1080_25fps.mp4"
-const VIDEO_B = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-
-type Video = { title: string; sub: string; poster: string; src: string; aria: string }
-
-const landscape: Video[] = [
-  { title: "پوشش نمایشگاه", sub: "ویدیوی افقی ۰۱", poster: "/images/landscape-1.jpg", src: VIDEO_A, aria: "پخش ویدیوی افقی اول" },
-  { title: "معرفی غرفه", sub: "ویدیوی افقی ۰۲", poster: "/images/landscape-2.jpg", src: VIDEO_B, aria: "پخش ویدیوی افقی دوم" },
-  { title: "معرفی محصولات", sub: "ویدیوی افقی ۰۳", poster: "/images/landscape-3.jpg", src: VIDEO_A, aria: "پخش ویدیوی افقی سوم" },
+// `id` is the Aparat video hash: aparat.com/v/<id>
+const videos = [
+  { id: "oif8619", title: "زامیاد", sub: "نمایشگاه راه‌سازی مشهد" },
+  { id: "fmx745o", title: "نمایشگاه نهاده‌ها", sub: "مشهد ۱۴۰۴" },
+  { id: "eya7ep5", title: "اینگل", sub: "نمایشگاه ساختمان ۱۴۰۴" },
+  { id: "rsmdrm9", title: "گلدیران", sub: "نمایشگاه ساختمان مشهد" },
+  { id: "cbkusgc", title: "کلار", sub: "تصویربرداری غرفه" },
+  { id: "imib3sq", title: "بانک صادرات", sub: "نمایشگاه مشهد" },
 ]
 
-const portrait: Video[] = [
-  { title: "ریلز نمایشگاهی", sub: "عمودی ۰۱", poster: "/images/portrait-1.jpg", src: VIDEO_B, aria: "پخش ویدیوی عمودی اول" },
-  { title: "استوری و موبایل‌گرافی", sub: "عمودی ۰۲", poster: "/images/portrait-2.jpg", src: VIDEO_A, aria: "پخش ویدیوی عمودی دوم" },
-  { title: "معرفی کوتاه محصول", sub: "عمودی ۰۳", poster: "/images/portrait-3.jpg", src: VIDEO_B, aria: "پخش ویدیوی عمودی سوم" },
-]
-
-// Add or remove entries (and files in public/images) to change the gallery.
-const photos = Array.from({ length: 10 }, (_, i) => {
+// Add or remove file names (in public/photos) to change the gallery.
+const photos = [
+  "DSC09034.JPG",
+  "DSC09580.JPG",
+  "IMAGE 2026-10-11 14_26_37.jpg",
+  "IMAGE 2026-10-11 14_27_08.jpg",
+  "IMAGE 2026-10-11 14_36_34.jpg",
+  "IMAGE 2026-10-11 14_43_30.jpg",
+  "IMAGE 2026-10-11 14_43_49.jpg",
+  "IMAGE 2026-10-11 14_44_10.jpg",
+].map((file, i) => {
   const n = String(i + 1).padStart(2, "0")
-  return { src: `/images/photo-${n}.jpg`, alt: `عکس نمونه شماره ${i + 1}`, label: `باز کردن عکس شماره ${i + 1}`, caption: `عکس نمایشگاهی ${n}` }
+  return { src: `/photos/${file}`, alt: `عکس نمونه شماره ${i + 1}`, label: `باز کردن عکس شماره ${i + 1}`, caption: `عکس نمایشگاهی ${n}` }
 })
 
 // Phones: a swipeable row that bleeds to the panel edge. sm+: a normal grid.
 const swipeRow =
   "no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-4 sm:mx-0 sm:grid sm:overflow-visible sm:p-0"
 
-type Media = { type: "video"; src: string } | { type: "image"; src: string; alt: string }
+type Photo = { src: string; alt: string }
 
 function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -61,59 +63,37 @@ function ShowcaseHeading({ title, desc, children, className }: { title: string; 
   )
 }
 
-function VideoTile({ video, portrait, onOpen, className }: { video: Video; portrait?: boolean; onOpen: () => void; className?: string }) {
+function VideoTile({ video, className }: { video: (typeof videos)[number]; className?: string }) {
   return (
-    <button
-      type="button"
-      aria-label={video.aria}
-      onClick={onOpen}
-      className={cn(
-        "group relative isolate block w-full overflow-hidden rounded-3xl border bg-muted text-start shadow-soft outline-none transition-[border-color,box-shadow] duration-300 hover:border-primary/40 hover:shadow-[0_20px_50px_-20px] hover:shadow-primary/50 focus-visible:ring-3 focus-visible:ring-primary",
-        "after:absolute after:inset-x-0 after:top-[40%] after:bottom-0 after:bg-linear-to-b after:from-transparent after:to-[rgba(6,14,46,.76)]",
-        portrait ? "aspect-9/16 max-h-[495px]" : "aspect-video md:min-h-[210px]",
-        className
-      )}
-    >
-      <Image
-        src={video.poster}
-        alt=""
-        fill
-        sizes={portrait ? "(min-width: 920px) 300px, (min-width: 640px) 33vw, 60vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 85vw"}
-        className="object-cover transition-transform duration-450 group-hover:scale-104"
-      />
-      <span className="absolute top-3.5 left-3.5 z-10 grid size-12 place-items-center rounded-full bg-white/85 text-primary shadow-lg backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
-        <span className="absolute inset-0 animate-ping rounded-full bg-white/40 [animation-duration:2s] motion-reduce:hidden" />
-        <Play className="relative fill-current" />
-      </span>
-      <span className="absolute inset-x-4 bottom-4 z-10 text-white sm:inset-x-[18px]">
-        <b className={cn("block font-heading leading-snug font-extrabold", portrait ? "text-base md:text-lg" : "text-lg")}>{video.title}</b>
-        <span className="block text-xs opacity-85">{video.sub}</span>
-      </span>
-    </button>
+    <figure className={cn("m-0", className)}>
+      <div className="aspect-video overflow-hidden rounded-3xl border bg-muted shadow-soft">
+        <iframe
+          src={`https://www.aparat.com/video/video/embed/videohash/${video.id}/vt/frame`}
+          title={`${video.title}، ${video.sub}`}
+          loading="lazy"
+          allow="autoplay; fullscreen; picture-in-picture"
+          className="size-full"
+        />
+      </div>
+      <figcaption className="mt-2.5 px-1">
+        <b className="block font-heading text-base leading-snug font-extrabold md:text-lg">{video.title}</b>
+        <span className="block text-xs text-muted-foreground">{video.sub}</span>
+      </figcaption>
+    </figure>
   )
 }
 
 export function Portfolio() {
-  const [media, setMedia] = useState<Media | null>(null)
-  const openVideo = (v: Video) => setMedia({ type: "video", src: v.src })
+  const [photo, setPhoto] = useState<Photo | null>(null)
 
   return (
     <div className="glass rounded-[32px] p-4 shadow-soft md:p-7">
-      <ShowcaseHeading title="ویدیوهای افقی" desc="۳ جایگاه بزرگ برای پوشش غرفه، گزارش و معرفی محصولات">
-        <Pill>16:9<Sep />۳ ویدیو</Pill>
+      <ShowcaseHeading title="ویدیوها" desc="پوشش غرفه‌ها و نمایشگاه‌ها، پخش مستقیم از آپارات">
+        <Pill>16:9<Sep />{videos.length.toLocaleString("fa-IR")} ویدیو</Pill>
       </ShowcaseHeading>
       <div data-anim="stagger" className={cn(swipeRow, "sm:grid-cols-2 sm:gap-[15px] lg:grid-cols-3")}>
-        {landscape.map((v, i) => (
-          <VideoTile key={v.sub} video={v} onOpen={() => openVideo(v)} className={cn("w-[85%] shrink-0 snap-start sm:w-full", i === 2 && "sm:max-lg:col-span-2")} />
-        ))}
-      </div>
-
-      <ShowcaseHeading title="ویدیوهای عمودی" desc="سه قاب ویژه ریلز، استوری و محتوای موبایلی" className="mt-8 sm:mt-[42px]">
-        <Pill>9:16<Sep />۳ ویدیو</Pill>
-      </ShowcaseHeading>
-      <div data-anim="stagger" className={cn(swipeRow, "mx-auto max-w-[920px] sm:grid-cols-3 sm:gap-2.5 md:gap-4")}>
-        {portrait.map((v) => (
-          <VideoTile key={v.sub} video={v} portrait onOpen={() => openVideo(v)} className="w-[60%] shrink-0 snap-start sm:w-full" />
+        {videos.map((v) => (
+          <VideoTile key={v.id} video={v} className="w-[85%] shrink-0 snap-start sm:w-full" />
         ))}
       </div>
 
@@ -132,11 +112,11 @@ export function Portfolio() {
                 role="button"
                 tabIndex={0}
                 aria-label={p.label}
-                onClick={() => setMedia({ type: "image", src: p.src, alt: p.alt })}
+                onClick={() => setPhoto(p)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault()
-                    setMedia({ type: "image", src: p.src, alt: p.alt })
+                    setPhoto(p)
                   }
                 }}
                 className="group relative m-0 aspect-4/3 overflow-hidden rounded-[22px] border bg-muted shadow-[0_8px_22px_rgba(18,36,94,.08)] outline-none focus-visible:ring-3 focus-visible:ring-primary"
@@ -151,29 +131,29 @@ export function Portfolio() {
         </CarouselContent>
       </Carousel>
 
-      <p className="mx-0.5 mt-3.5 text-xs text-muted-foreground">
-        تصاویر و ویدیوهای فعلی صرفاً نمونه نمایشی هستند و پس از دریافت فایل‌های اصلی جایگزین می‌شوند.
-      </p>
-
-      <Dialog open={media !== null} onOpenChange={(open) => !open && setMedia(null)}>
+      <Dialog open={photo !== null} onOpenChange={(open) => !open && setPhoto(null)}>
         <DialogContent
           showCloseButton={false}
           overlayClassName="bg-[rgba(10,16,40,.82)]"
           aria-describedby={undefined}
           className="max-w-[min(1080px,calc(100%-2.5rem))] bg-transparent p-0 ring-0 sm:max-w-[min(1080px,calc(100%-2.5rem))]"
         >
-          <DialogTitle className="sr-only">{media?.type === "image" ? media.alt : "پخش ویدیو"}</DialogTitle>
+          <DialogTitle className="sr-only">{photo?.alt}</DialogTitle>
           <DialogClose asChild>
             <Button size="icon-lg" variant="outline" className="absolute -top-12 end-0 rounded-full border-0 bg-white" aria-label="بستن">
               <X />
             </Button>
           </DialogClose>
-          {media?.type === "video" && (
-            <video controls autoPlay playsInline src={media.src} className="max-h-[82vh] w-full rounded-[22px] bg-black object-contain" />
-          )}
-          {media?.type === "image" && (
-            // eslint-disable-next-line @next/next/no-img-element -- full-size lightbox view, natural dimensions unknown
-            <img src={media.src} alt={media.alt} className="max-h-[82vh] w-full rounded-[22px] bg-black object-contain" />
+          {photo && (
+            // Optimized so the 7000px originals aren't downloaded; width/height only set the ratio, object-contain handles the rest.
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              width={1920}
+              height={1280}
+              sizes="(min-width: 1120px) 1080px, 100vw"
+              className="max-h-[82vh] w-full rounded-[22px] bg-black object-contain"
+            />
           )}
         </DialogContent>
       </Dialog>

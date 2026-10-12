@@ -186,10 +186,10 @@ export default function Home() {
               <div data-anim="hero-media" className="border-glow rounded-[34px] p-1.5 shadow-2xl shadow-primary/10">
                 <div className="overflow-hidden rounded-[28px]">
                   <Image
-                    src="/images/hero.jpg"
-                    alt="دوربین حرفه‌ای در سالن نمایشگاه"
-                    width={583}
-                    height={441}
+                    src="/photos/DSC09580.JPG"
+                    alt="گفت‌وگو با بازدیدکنندگان در غرفه نمایشگاه"
+                    width={7008}
+                    height={4672}
                     fetchPriority="high"
                     sizes="(min-width: 1024px) 600px, 100vw"
                     className="aspect-4/3 w-full object-cover lg:aspect-auto lg:h-[480px]"
@@ -210,7 +210,7 @@ export default function Home() {
                 <Eyebrow anim="reveal">نمونه‌کارهای تصویری گارمنت</Eyebrow>
                 <h2 data-anim="split" className={cn("mt-3", h2Class)}>تصاویر و ویدیوها، در یک نگاه</h2>
                 <p data-anim="reveal" className="mt-2 max-w-[540px] text-sm leading-relaxed text-muted-foreground md:text-[15px]">
-                  ویدیوهای افقی و عمودی به‌صورت پازلی؛ عکس‌ها در گالری کشویی با قابلیت افزودن یا حذف تصاویر.
+                  ویدیوهای پوشش نمایشگاه‌ها و غرفه‌ها؛ عکس‌ها در گالری کشویی.
                 </p>
               </div>
               <div data-anim="reveal">
