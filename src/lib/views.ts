@@ -17,8 +17,24 @@ export function dayKey(daysAgo = 0) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: VIEWS_TIME_ZONE }).format(date)
 }
 
-export async function recordView() {
-  await db().hincrby(KEY, dayKey(), 1)
+// One Redis list of the latest visits, newest first.
+const LOG_KEY = "views:log"
+// ponytail: only the last 500 visits are kept, raise it or move to a real DB if you need full history.
+const LOG_MAX = 500
+
+export type Visit = { at: number; ip: string; device: string; os: string; browser: string }
+
+export async function recordView(visit: Visit) {
+  await db()
+    .multi()
+    .hincrby(KEY, dayKey(), 1)
+    .lpush(LOG_KEY, visit)
+    .ltrim(LOG_KEY, 0, LOG_MAX - 1)
+    .exec()
+}
+
+export async function getRecentVisits() {
+  return db().lrange<Visit>(LOG_KEY, 0, -1)
 }
 
 export async function getDailyViews() {

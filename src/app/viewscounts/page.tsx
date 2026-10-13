@@ -5,7 +5,7 @@ import { Suspense } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { dayKey, getDailyViews, VIEWS_TIME_ZONE } from "@/lib/views"
+import { dayKey, getDailyViews, getRecentVisits, VIEWS_TIME_ZONE } from "@/lib/views"
 
 export const metadata: Metadata = {
   title: "آمار بازدید",
@@ -18,7 +18,7 @@ const jalali = (day: string) =>
 
 async function Stats() {
   await connection()
-  const rows = await getDailyViews()
+  const [rows, visits] = await Promise.all([getDailyViews(), getRecentVisits()])
   const today = dayKey()
   const yesterday = dayKey(1)
   const countOf = (day: string) => rows.find((r) => r.day === day)?.count ?? 0
@@ -79,6 +79,50 @@ async function Stats() {
                     {r.day}
                   </TableCell>
                   <TableCell className="text-end font-bold tabular-nums">{fa(r.count)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>آخرین بازدیدها</CardTitle>
+          <CardDescription>{fa(visits.length)} بازدید اخیر با جزئیات دستگاه</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="text-start">زمان</TableHead>
+                <TableHead className="text-start">IP</TableHead>
+                <TableHead className="text-start">دستگاه</TableHead>
+                <TableHead className="text-start">سیستم‌عامل</TableHead>
+                <TableHead className="text-start">مرورگر</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visits.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center text-muted-foreground">
+                    هنوز جزئیاتی ثبت نشده است.
+                  </TableCell>
+                </TableRow>
+              )}
+              {visits.map((v, i) => (
+                <TableRow key={`${v.at}-${i}`}>
+                  <TableCell className="tabular-nums">
+                    {new Date(v.at).toLocaleString("fa-IR", {
+                      timeZone: VIEWS_TIME_ZONE,
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}
+                  </TableCell>
+                  <TableCell dir="ltr" className="text-start font-mono text-xs">{v.ip}</TableCell>
+                  <TableCell dir="ltr" className="text-start">{v.device}</TableCell>
+                  <TableCell dir="ltr" className="text-start">{v.os}</TableCell>
+                  <TableCell dir="ltr" className="text-start">{v.browser}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
